@@ -32,7 +32,7 @@ function makeEnv(opts) {
   const ctx = {
     console, Date,
     SpreadsheetApp: { getActive: () => ({ getSheetByName: n => sheets[n], getUrl: () => 'https://sheet', toast() {} }) },
-    Session: { getEffectiveUser: () => ({ getEmail: () => 'me@vernyx.com' }), getScriptTimeZone: () => 'America/Denver' },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'me@venyx.com' }), getScriptTimeZone: () => 'America/Denver' },
     Utilities: { formatDate: d => (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     MailApp: { sendEmail: m => mails.push(m) },

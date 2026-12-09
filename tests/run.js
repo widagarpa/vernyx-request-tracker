@@ -4,7 +4,7 @@ const H = {
   Requests: ['Request ID', 'Case ID', 'Client Name', 'Request Type', 'Recipient Name', 'Recipient Type', 'Recipient Email', 'Reference Number', 'Send Method', 'Template', 'Status', 'Date Sent', 'Last Contact', 'Follow-ups Sent', 'Next Follow-up', 'Reply Date', 'Date Completed', 'Owner', 'Status Updated', 'Notes', 'Last Checked'],
 };
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
-const ME = 'Daniel <me@vernyx.com>';
+const ME = 'Daniel <me@venyx.com>';
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name); } };
 
@@ -24,7 +24,7 @@ function caseRow(id, extra) {
   return row;
 }
 function settings(over) {
-  const base = { FIRM_NAME: 'Vernyx', SENDER_NAME: 'Daniel', FIRM_EMAILS: 'me@vernyx.com', DIGEST_EMAIL: 'team@vernyx.com',
+  const base = { FIRM_NAME: 'Venyx', SENDER_NAME: 'Daniel', FIRM_EMAILS: 'me@venyx.com', DIGEST_EMAIL: 'team@venyx.com',
     CALENDAR_ID: 'primary', DEFAULT_FOLLOWUP_DAYS: 14, ESCALATE_AFTER_FOLLOWUPS: 2, DEADLINE_WARNING_DAYS: 30,
     AUTO_SEND: 'FALSE', ATTACH_AUTHORIZATION: 'TRUE', FOLLOWUP_CALENDAR_EVENTS: 'TRUE' };
   Object.assign(base, over || {});

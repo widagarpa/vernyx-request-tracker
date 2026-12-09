@@ -1,7 +1,7 @@
-# Vernyx Request Tracker
+# Venyx Request Tracker
 ### Operating Plan and Self-Install Guide
 
-**Prepared for:** Dylan, Vernyx
+**Prepared for:** Dylan, Venyx Injury Law
 **Prepared by:** Daniel García — *Created by WiDaGarPa*
 **Purpose:** Track every medical records request, billing request and subrogation notice across all open cases (about 55), so that nothing slips.
 
@@ -68,10 +68,10 @@ Check these points in the Google Admin console (or ask whoever manages it):
 > **Important:** test first with 3 **fake** cases and use **your own email** as the recipient. Load real cases only after the test works.
 
 **Step 1 – Create the main Drive folder**
-In Google Drive, create a folder named `Vernyx - Case Files`. Open it and copy the link from the address bar.
+In Google Drive, create a folder named `Venyx - Case Files`. Open it and copy the link from the address bar.
 
 **Step 2 – Create the Sheet**
-Create a new Google Sheet named `Vernyx Request Tracker`.
+Create a new Google Sheet named `Venyx Request Tracker`.
 
 **Step 3 – Add the script**
 In the Sheet, go to **Extensions → Apps Script**. Delete everything in `Code.gs`, paste all the code from **Appendix A** (or from the file `Code.gs`), and click **Save**.
@@ -80,10 +80,10 @@ In the Sheet, go to **Extensions → Apps Script**. Delete everything in `Code.g
 In Apps Script, click the gear icon (**Project Settings**) and set the time zone to **(GMT-07:00) Denver**. Close the Apps Script tab.
 
 **Step 5 – Open the menu**
-Reload the Sheet. A new menu called **Vernyx Tracker** appears at the top (it can take a few seconds).
+Reload the Sheet. A new menu called **Venyx Tracker** appears at the top (it can take a few seconds).
 
 **Step 6 – Create the tabs**
-Click **Vernyx Tracker → 1) Set up tabs**. Google asks for permission. Click **Continue**, choose your firm account, then **Allow**. The script needs access to Sheets, Gmail, Drive and Calendar to do its work.
+Click **Venyx Tracker → 1) Set up tabs**. Google asks for permission. Click **Continue**, choose your firm account, then **Allow**. The script needs access to Sheets, Gmail, Drive and Calendar to do its work.
 You now have these tabs: Dashboard, Cases, Requests, Contacts, Templates, Settings, Log.
 
 **Step 7 – Fill in Settings**
@@ -93,7 +93,7 @@ You now have these tabs: Dashboard, Cases, Requests, Contacts, Templates, Settin
 | FIRM_PHONE | Phone for the signature |
 | FIRM_EMAILS | Every firm address that sends requests, separated by commas |
 | DIGEST_EMAIL | Who receives the daily summary |
-| ROOT_FOLDER_ID | The link of the `Vernyx - Case Files` folder |
+| ROOT_FOLDER_ID | The link of the `Venyx - Case Files` folder |
 | Everything else | Keep the default for now |
 
 **Step 8 – Add contacts**
@@ -103,7 +103,7 @@ In **Contacts**, add each provider and health plan once: name, type, records ema
 In **Cases**, add one row per case: Case ID (for example `VX-001`), client name, date of birth, date of incident, attorney, owner, status and key deadline.
 
 **Step 10 – Create the case folders**
-Click **Vernyx Tracker → 2) Create case folders**. Each case gets a folder with these subfolders:
+Click **Venyx Tracker → 2) Create case folders**. Each case gets a folder with these subfolders:
 `01 Medical Records` · `02 Medical Bills` · `03 Subrogation & Liens` · `04 Correspondence` · `05 Authorizations`
 The folder link is added to the case row.
 
@@ -115,10 +115,10 @@ The system only looks inside that case's own folder, never in other cases. If it
 In **Requests**, add one row per request: Case ID, Request Type, Recipient Name and Reference Number (account or member ID, if you have it). Leave Status empty. The system fills the rest from Contacts.
 
 **Step 13 – Create the drafts**
-Click **Vernyx Tracker → 3) Create email drafts**. Open Gmail → **Drafts**, review each email, then send it.
+Click **Venyx Tracker → 3) Create email drafts**. Open Gmail → **Drafts**, review each email, then send it.
 
 **Step 14 – Run the first check**
-Click **Vernyx Tracker → Run daily check now**. The sent requests change to **"Sent - Waiting"** and you receive the summary email.
+Click **Venyx Tracker → Run daily check now**. The sent requests change to **"Sent - Waiting"** and you receive the summary email.
 
 **Step 15 – Test a follow-up**
 In Settings, change `DEFAULT_FOLLOWUP_DAYS` to `0` and run the daily check. You should see **"Follow-up Due"**, a follow-up draft in Gmail, and a calendar reminder. Change the value back to `14` and delete the test draft.
@@ -127,10 +127,10 @@ In Settings, change `DEFAULT_FOLLOWUP_DAYS` to `0` and run the daily check. You 
 From another email account, reply to one test request **without changing the subject**. Run the daily check. The row should turn yellow: **"Reply Received - Review"**.
 
 **Step 17 – Send deadlines to Calendar**
-Click **Vernyx Tracker → Sync deadlines to Calendar**. Check the red events.
+Click **Venyx Tracker → Sync deadlines to Calendar**. Check the red events.
 
 **Step 18 – Turn on the automation**
-Click **Vernyx Tracker → Install daily automation**. From now on it runs every day:
+Click **Venyx Tracker → Install daily automation**. From now on it runs every day:
 - 6:00 AM – deadlines synced to Calendar
 - 7:00 AM and 1:00 PM – Gmail check, follow-up flags and summary email
 
@@ -145,7 +145,7 @@ Share the Sheet with the people who manage requests (Editor access). Anyone can 
 ## 6. Daily operation (Standard Operating Procedure)
 
 ### Every morning (10–15 minutes)
-1. Open the **summary email** ("Vernyx Tracker – date – X items need attention").
+1. Open the **summary email** ("Venyx Tracker – date – X items need attention").
 2. Work through it in this order:
 
 | Section | What to do |
@@ -223,7 +223,7 @@ Recipient Name · Recipient Type · Records Email · Phone · Fax · Preferred M
 
 | Setting | Default | What it does |
 |---|---|---|
-| FIRM_NAME | Vernyx | Name in the signature |
+| FIRM_NAME | Venyx Injury Law | Name in the signature |
 | SENDER_NAME | – | Name in the signature |
 | FIRM_PHONE | – | Phone in the signature |
 | FIRM_EMAILS | – | Firm addresses. Used to tell our emails from replies |
@@ -285,7 +285,7 @@ The **Templates** tab has four ready texts: `RECORDS_REQUEST`, `BILLS_REQUEST`, 
 
 | Problem | Fix |
 |---|---|
-| The Vernyx Tracker menu does not appear | Reload the page and wait 10 seconds. Check that the code is saved in Apps Script. |
+| The Venyx Tracker menu does not appear | Reload the page and wait 10 seconds. Check that the code is saved in Apps Script. |
 | "Authorization required" message | Run any menu option and accept the permissions again. |
 | "Add ROOT_FOLDER_ID in the Settings tab first" | Paste the main folder link in Settings → ROOT_FOLDER_ID. |
 | A request is not converted into a draft | Check the Log tab. Common causes: the Case ID is not in Cases, there is no recipient email, or the Send Method is not Email. |
@@ -332,7 +332,7 @@ Paste everything below into **Extensions → Apps Script → Code.gs**.
  */
 
 /**
- * VERNYX CASE REQUEST TRACKER - Google Apps Script - version 1.1
+ * VENYX CASE REQUEST TRACKER - Google Apps Script - version 1.1
  * ------------------------------------------------------------
  * Runs ONLY inside the firm's Google Workspace (Sheets, Gmail, Drive, Calendar).
  * It does NOT send data to any external AI API (no UrlFetchApp, no Gemini API key).
@@ -413,7 +413,7 @@ const DEFAULT_TEMPLATE = {
 };
 
 const DEFAULT_SETTINGS = [
-  ['FIRM_NAME', 'Vernyx', 'Name used in email signatures'],
+  ['FIRM_NAME', 'Venyx Injury Law', 'Name used in email signatures'],
   ['SENDER_NAME', '', 'Your name for the signature'],
   ['FIRM_PHONE', '', 'Phone number for the signature'],
   ['FIRM_EMAILS', '', 'Comma-separated firm addresses that send requests (to tell our emails from replies)'],
@@ -468,7 +468,7 @@ const DEFAULT_TEMPLATES = [
 // ---------- MENU ----------
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Vernyx Tracker')
+    .createMenu('Venyx Tracker')
     .addItem('1) Set up tabs (first time only)', 'setupSheets')
     .addItem('2) Create case folders in Drive', 'createCaseFolders')
     .addItem('3) Create email drafts for new requests', 'createRequestDrafts')
@@ -583,7 +583,7 @@ function buildDashboard_(ss) {
   const st = 'Requests!' + S + '2:' + S;
   sh.clear();
   const rows = [
-    ['VERNYX CASE TRACKER - DASHBOARD', ''],
+    ['VENYX CASE TRACKER - DASHBOARD', ''],
     ['Open requests', '=COUNTIFS(Requests!B2:B,"<>",' + st + ',"<>' + STATUS.COMPLETE + '",' + st + ',"<>' + STATUS.CANCELLED + '")'],
     ['Overdue / due today', '=COUNTIFS(Requests!' + N + '2:' + N + ',"<="&TODAY(),Requests!' + N + '2:' + N + ',"<>")'],
   ];
@@ -947,7 +947,7 @@ function syncDeadlinesToCalendar() {
         ev.setTitle(title);
         ev.setAllDayDate(date);
       } else {
-        ev = cal.createAllDayEvent(title, date, { description: 'Created by Vernyx Tracker. The attorney must confirm this date.' });
+        ev = cal.createAllDayEvent(title, date, { description: 'Created by Venyx Tracker. The attorney must confirm this date.' });
         r[t.idx['Deadline Event ID']] = ev.getId();
         log_('Deadline added to Calendar', caseId, '', fmtDate_(date));
       }
@@ -998,7 +998,7 @@ function sendDigest_(s, d, deadlines) {
     '<h3>' + title + ' (' + items.length + ')</h3>' + (note ? '<p><i>' + note + '</i></p>' : '') +
     (items.length ? '<ul>' + items.map(i => '<li>' + escapeHtml_(i) + '</li>').join('') + '</ul>' : '<p>None</p>');
   const html =
-    '<p>Daily summary from the Vernyx Case Tracker.</p>' +
+    '<p>Daily summary from the Venyx Case Tracker.</p>' +
     (d.errors.length ? section('Errors - these rows were skipped', d.errors,
       'The other rows were checked normally. Fix these rows (for example, a broken Drive link) and run the check again.') : '') +
     section('Deadlines in the next ' + s.DEADLINE_WARNING_DAYS + ' days - ATTORNEY REVIEW', deadlines,
@@ -1019,7 +1019,7 @@ function sendDigest_(s, d, deadlines) {
     d.due.length + d.manual.length + d.auto.length + d.errors.length;
   MailApp.sendEmail({
     to: s.DIGEST_EMAIL,
-    subject: 'Vernyx Tracker - ' + fmtDate_(new Date()) + ' - ' + total + ' item(s) need attention',
+    subject: 'Venyx Tracker - ' + fmtDate_(new Date()) + ' - ' + total + ' item(s) need attention',
     htmlBody: html,
   });
 }
@@ -1048,7 +1048,7 @@ function getSettings_() {
   s.FOLLOWUP_CALENDAR_EVENTS = toBool_(s.FOLLOWUP_CALENDAR_EVENTS);
   s.FIRM_EMAILS = String(s.FIRM_EMAILS || Session.getEffectiveUser().getEmail())
     .split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  s.FIRM_NAME = s.FIRM_NAME || 'Vernyx';
+  s.FIRM_NAME = s.FIRM_NAME || 'Venyx Injury Law';
   return s;
 }
 
@@ -1222,7 +1222,7 @@ function log_(action, caseId, reqId, details) {
     .appendRow([new Date(), action, caseId || '', reqId || '', details || '']);
 }
 function toast_(msg) {
-  try { SpreadsheetApp.getActive().toast(msg, 'Vernyx Tracker', 8); } catch (e) { /* no UI in triggers */ }
+  try { SpreadsheetApp.getActive().toast(msg, 'Venyx Tracker', 8); } catch (e) { /* no UI in triggers */ }
 }
 ```
 

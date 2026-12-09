@@ -4,7 +4,7 @@
  */
 
 /**
- * VERNYX CASE REQUEST TRACKER - Google Apps Script - version 1.1
+ * VENYX CASE REQUEST TRACKER - Google Apps Script - version 1.1
  * ------------------------------------------------------------
  * Runs ONLY inside the firm's Google Workspace (Sheets, Gmail, Drive, Calendar).
  * It does NOT send data to any external AI API (no UrlFetchApp, no Gemini API key).
@@ -85,7 +85,7 @@ const DEFAULT_TEMPLATE = {
 };
 
 const DEFAULT_SETTINGS = [
-  ['FIRM_NAME', 'Vernyx', 'Name used in email signatures'],
+  ['FIRM_NAME', 'Venyx Injury Law', 'Name used in email signatures'],
   ['SENDER_NAME', '', 'Your name for the signature'],
   ['FIRM_PHONE', '', 'Phone number for the signature'],
   ['FIRM_EMAILS', '', 'Comma-separated firm addresses that send requests (to tell our emails from replies)'],
@@ -140,7 +140,7 @@ const DEFAULT_TEMPLATES = [
 // ---------- MENU ----------
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Vernyx Tracker')
+    .createMenu('Venyx Tracker')
     .addItem('1) Set up tabs (first time only)', 'setupSheets')
     .addItem('2) Create case folders in Drive', 'createCaseFolders')
     .addItem('3) Create email drafts for new requests', 'createRequestDrafts')
@@ -255,7 +255,7 @@ function buildDashboard_(ss) {
   const st = 'Requests!' + S + '2:' + S;
   sh.clear();
   const rows = [
-    ['VERNYX CASE TRACKER - DASHBOARD', ''],
+    ['VENYX CASE TRACKER - DASHBOARD', ''],
     ['Open requests', '=COUNTIFS(Requests!B2:B,"<>",' + st + ',"<>' + STATUS.COMPLETE + '",' + st + ',"<>' + STATUS.CANCELLED + '")'],
     ['Overdue / due today', '=COUNTIFS(Requests!' + N + '2:' + N + ',"<="&TODAY(),Requests!' + N + '2:' + N + ',"<>")'],
   ];
@@ -619,7 +619,7 @@ function syncDeadlinesToCalendar() {
         ev.setTitle(title);
         ev.setAllDayDate(date);
       } else {
-        ev = cal.createAllDayEvent(title, date, { description: 'Created by Vernyx Tracker. The attorney must confirm this date.' });
+        ev = cal.createAllDayEvent(title, date, { description: 'Created by Venyx Tracker. The attorney must confirm this date.' });
         r[t.idx['Deadline Event ID']] = ev.getId();
         log_('Deadline added to Calendar', caseId, '', fmtDate_(date));
       }
@@ -670,7 +670,7 @@ function sendDigest_(s, d, deadlines) {
     '<h3>' + title + ' (' + items.length + ')</h3>' + (note ? '<p><i>' + note + '</i></p>' : '') +
     (items.length ? '<ul>' + items.map(i => '<li>' + escapeHtml_(i) + '</li>').join('') + '</ul>' : '<p>None</p>');
   const html =
-    '<p>Daily summary from the Vernyx Case Tracker.</p>' +
+    '<p>Daily summary from the Venyx Case Tracker.</p>' +
     (d.errors.length ? section('Errors - these rows were skipped', d.errors,
       'The other rows were checked normally. Fix these rows (for example, a broken Drive link) and run the check again.') : '') +
     section('Deadlines in the next ' + s.DEADLINE_WARNING_DAYS + ' days - ATTORNEY REVIEW', deadlines,
@@ -691,7 +691,7 @@ function sendDigest_(s, d, deadlines) {
     d.due.length + d.manual.length + d.auto.length + d.errors.length;
   MailApp.sendEmail({
     to: s.DIGEST_EMAIL,
-    subject: 'Vernyx Tracker - ' + fmtDate_(new Date()) + ' - ' + total + ' item(s) need attention',
+    subject: 'Venyx Tracker - ' + fmtDate_(new Date()) + ' - ' + total + ' item(s) need attention',
     htmlBody: html,
   });
 }
@@ -720,7 +720,7 @@ function getSettings_() {
   s.FOLLOWUP_CALENDAR_EVENTS = toBool_(s.FOLLOWUP_CALENDAR_EVENTS);
   s.FIRM_EMAILS = String(s.FIRM_EMAILS || Session.getEffectiveUser().getEmail())
     .split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  s.FIRM_NAME = s.FIRM_NAME || 'Vernyx';
+  s.FIRM_NAME = s.FIRM_NAME || 'Venyx Injury Law';
   return s;
 }
 
@@ -894,5 +894,5 @@ function log_(action, caseId, reqId, details) {
     .appendRow([new Date(), action, caseId || '', reqId || '', details || '']);
 }
 function toast_(msg) {
-  try { SpreadsheetApp.getActive().toast(msg, 'Vernyx Tracker', 8); } catch (e) { /* no UI in triggers */ }
+  try { SpreadsheetApp.getActive().toast(msg, 'Venyx Tracker', 8); } catch (e) { /* no UI in triggers */ }
 }

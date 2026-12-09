@@ -1,9 +1,10 @@
-# Vernyx Request Tracker
+# Venyx Request Tracker
 
 A Google Workspace system to track medical records requests, billing requests and subrogation notices for a personal injury law firm. Built with Google Sheets, Gmail, Drive, Calendar and Apps Script. HIPAA-aware: no external AI APIs; Gemini is used only inside Google Workspace.
 
 ## Files
-- `Vernyx_Request_Tracker_Plan.md` – operating plan and self-install guide
+- `Venyx_Task4_Proposal.md` – one-page proposal (Task 4 answer)
+- `Venyx_Request_Tracker_Plan.md` – operating plan and self-install guide
 - `Code.gs` – Google Apps Script code, version 1.1 (paste into Extensions → Apps Script)
 - `tests/` – offline tests with a simulated Google environment (`node tests/run.js`)
 
