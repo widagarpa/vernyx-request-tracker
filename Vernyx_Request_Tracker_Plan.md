@@ -32,7 +32,8 @@ Today there is no system to track what was requested, from whom, when it was sen
 4. **Every morning and every afternoon**, the system checks Gmail for that code:
    - Answer received → **"Reply Received - Review"** (yellow).
    - No answer after 14 days → **"Follow-up Due"** (red), with a follow-up draft ready in Gmail.
-   - Still no answer after 2 follow-ups → **"Escalate - Call"** (dark red).
+   - Still no answer after 2 follow-ups (counted from the last real reply) → **"Escalate - Call"** (dark red).
+   - Out-of-office messages and bounces are **not** counted as answers. They are listed apart in the summary.
 5. Requests sent by **fax, mail or portal** follow the same rules. The person enters the date sent, and the system flags when it is time to follow up.
 6. The team gets **one summary email per check** and works from that list.
 
@@ -108,6 +109,7 @@ The folder link is added to the case row.
 
 **Step 11 – Upload the authorizations**
 Put each signed HIPAA authorization (PDF) in the case's `05 Authorizations` folder. **The file name must include the word "Authorization"**, for example `Authorization - Jane Doe.pdf`.
+The system only looks inside that case's own folder, never in other cases. If it finds more than one authorization file, it attaches the newest one and writes a warning in **Notes** so you can check it.
 
 **Step 12 – Add requests**
 In **Requests**, add one row per request: Case ID, Request Type, Recipient Name and Reference Number (account or member ID, if you have it). Leave Status empty. The system fills the rest from Contacts.
@@ -150,9 +152,12 @@ Share the Sheet with the people who manage requests (Editor access). Anyone can 
 |---|---|
 | **Deadlines (attorney review)** | Attorney confirms each date and the next action. |
 | **Replies received** | Open the reply in Gmail. Save the documents in the right case subfolder. Then change the Status to **Complete** or **Partial - Waiting** (if something is still missing, write what in Notes). |
+| **Errors** (only if there are any) | These rows were skipped; all other rows were checked. Fix the row (for example, a broken Drive link) and run the check again. |
+| **Partial - follow-up due** | Some documents already arrived. Write a short email that lists exactly what is still missing (use Notes and Gemini in Gmail), then send it. |
 | **Escalate - Call** | Call the recipient. Write the result in Notes and today's date in **Last Contact**. |
 | **Follow-ups due by email** | Open Gmail → Drafts. Review, adjust with Gemini if needed, and send. |
 | **Follow-ups by fax / mail / portal** | Re-send by that method. Update **Last Contact** with today's date. |
+| **Auto-replies and bounces** | Out-of-office: no action, follow-ups continue. Bounce: the email was not delivered. Fix the address in Requests or Contacts and send again. |
 
 ### When a new case comes in
 1. Add the row in **Cases** (with the key deadline, confirmed by the attorney).
@@ -171,7 +176,7 @@ Share the Sheet with the people who manage requests (Editor access). Anyone can 
 Write today's date in **Last Contact** and a short note. The next follow-up moves forward automatically.
 
 ### When a case closes
-Set **Case Status** to **Closed** and set any open requests to **Cancelled** or **Complete**.
+Set **Case Status** to **Closed** and set any open requests to **Cancelled** or **Complete**. The next morning, the red deadline event for that case is removed from Calendar. The same happens if you clear the Key Deadline.
 
 ---
 
@@ -183,13 +188,13 @@ Set **Case Status** to **Closed** and set any open requests to **Cancelled** or 
 | Draft Ready | Draft waiting in Gmail | System |
 | Sent - Waiting | Sent, waiting for an answer | System |
 | Follow-up Due | No answer by the follow-up date. Draft ready (email) | System |
-| Escalate - Call | No answer after 2 follow-ups. Call them | System |
+| Escalate - Call | No answer after 2 follow-ups sent after the last real reply. Call them | System |
 | Reply Received - Review | An answer arrived. A person must review | System |
-| Partial - Waiting | Something arrived, something is still missing | **Person** |
+| Partial - Waiting | Something arrived, something is still missing. When a follow-up is due, it appears in the summary for a person to write (no automatic draft) | **Person** |
 | Complete | Everything received and saved | **Person** |
 | Cancelled | No longer needed | **Person** |
 
-**Colors:** yellow = reply to review · red = follow-up due or overdue · dark red = call · green = complete. In Cases, red = deadline in 30 days or less.
+**Colors:** green = complete · grey = cancelled · dark red = call · yellow = reply to review · red = follow-up due or overdue. Complete and Cancelled keep their color even if an old date is still in the row. In Cases: grey = closed, red = deadline in 30 days or less.
 
 ---
 
@@ -225,8 +230,8 @@ Recipient Name · Recipient Type · Records Email · Phone · Fax · Preferred M
 | DIGEST_EMAIL | – | Who receives the summary email |
 | ROOT_FOLDER_ID | – | Main Drive folder for case folders |
 | CALENDAR_ID | primary | Calendar for deadlines and reminders. Use a shared calendar ID if the team shares one |
-| DEFAULT_FOLLOWUP_DAYS | 14 | Days before a follow-up is due (per-contact value in Contacts wins) |
-| ESCALATE_AFTER_FOLLOWUPS | 2 | Follow-ups without an answer before "Escalate - Call" |
+| DEFAULT_FOLLOWUP_DAYS | 14 | Days before a follow-up is due (per-contact value in Contacts wins). 0 = due the same day, useful for testing |
+| ESCALATE_AFTER_FOLLOWUPS | 2 | Follow-ups without an answer (counted after the last real reply) before "Escalate - Call" |
 | DEADLINE_WARNING_DAYS | 30 | How early deadlines appear in the summary |
 | AUTO_SEND | FALSE | FALSE = drafts only (recommended). TRUE = send without review |
 | ATTACH_AUTHORIZATION | TRUE | Attach the "Authorization" file to records and bills requests |
@@ -266,10 +271,12 @@ The **Templates** tab has four ready texts: `RECORDS_REQUEST`, `BILLS_REQUEST`, 
 | Limit | What to do |
 |---|---|
 | A provider answers with a new email (different subject), by fax or through a portal | The system cannot see it. Save the documents and change the Status by hand. |
-| Out-of-office replies count as replies | Review them, then set the Status back to **Sent - Waiting**. |
+| Auto-replies and bounces | They are not counted as replies. They appear in their own section of the summary. Some automatic portal messages ("we received your request") also appear there: read them, they are not the records. |
 | Missing authorization file | The draft is still created, and Notes says "NO AUTHORIZATION ATTACHED". Attach the file by hand in the Gmail draft. Or upload it to the folder, delete the draft, set Status to **Not Sent** and run **3) Create email drafts** again. |
 | Gmail sending limit | Workspace allows about 1,500 recipients per day from scripts. Far above what 55 cases need. |
 | Two people edit at the same moment the check runs | Rare. If a change is lost, enter it again. |
+| One row has a problem (for example, a broken Drive link) | Only that row is skipped. It appears under **Errors** in the summary, and every other row is checked normally. |
+| A case row is deleted instead of closed | Its Calendar event stays. Close cases with **Case Status = Closed** instead of deleting the row. |
 | The system reminds; it does not decide | Legal deadlines always need attorney confirmation. |
 
 ---
@@ -325,7 +332,7 @@ Paste everything below into **Extensions → Apps Script → Code.gs**.
  */
 
 /**
- * VERNYX CASE REQUEST TRACKER - Google Apps Script
+ * VERNYX CASE REQUEST TRACKER - Google Apps Script - version 1.1
  * ------------------------------------------------------------
  * Runs ONLY inside the firm's Google Workspace (Sheets, Gmail, Drive, Calendar).
  * It does NOT send data to any external AI API (no UrlFetchApp, no Gemini API key).
@@ -337,6 +344,19 @@ Paste everything below into **Extensions → Apps Script → Code.gs**.
  *   2. Create Gmail DRAFTS for new requests (records, bills, subrogation)
  *   3. Daily check: read Gmail, update status, flag follow-ups, create follow-up drafts
  *   4. Put legal deadlines in Calendar (red) and send a daily summary email
+ *
+ * Changes in 1.1:
+ *   - Authorization file is searched only inside the case folder ("05 Authorizations" first).
+ *     More than one file -> note in Notes.
+ *   - Request IDs must match exactly (REQ-0001 never matches REQ-00010).
+ *   - Existing Gmail drafts are read once per run, so no duplicate drafts.
+ *   - Bounces and auto-replies (out of office) are not counted as replies.
+ *   - "Partial - Waiting" never gets the "we have not received anything" draft.
+ *   - A value of 0 in the settings is read as 0 (not as empty).
+ *   - Closing a case, or clearing its deadline, removes the red Calendar event.
+ *   - An error in one row does not stop the others; errors appear in the summary.
+ *   - Complete stays green and Cancelled stays grey, even with an old date.
+ *   - Escalation counts only follow-ups sent after the last real reply.
  */
 
 // ---------- CONSTANTS ----------
@@ -381,8 +401,9 @@ const REQUEST_TYPES = ['Medical Records', 'Medical Bills', 'Subrogation / Lien',
 const RECIPIENT_TYPES = ['Provider', 'Health Plan', 'Insurance', 'Other'];
 const SEND_METHODS = ['Email', 'Fax', 'Mail', 'Portal', 'Phone'];
 const CASE_STATUSES = ['Open', 'Treating', 'Demand Prep', 'Negotiation', 'Litigation', 'Closed'];
+const AUTH_FOLDER = '05 Authorizations';
 const CASE_SUBFOLDERS = ['01 Medical Records', '02 Medical Bills', '03 Subrogation & Liens',
-  '04 Correspondence', '05 Authorizations'];
+  '04 Correspondence', AUTH_FOLDER];
 
 const DEFAULT_TEMPLATE = {
   'Medical Records': 'RECORDS_REQUEST',
@@ -399,12 +420,12 @@ const DEFAULT_SETTINGS = [
   ['DIGEST_EMAIL', '', 'Who receives the daily summary (comma-separated)'],
   ['ROOT_FOLDER_ID', '', 'Link or ID of the Drive folder that holds all case folders'],
   ['CALENDAR_ID', 'primary', 'Calendar for deadlines and follow-ups (primary = your main calendar)'],
-  ['DEFAULT_FOLLOWUP_DAYS', 14, 'Days to wait before the next follow-up'],
-  ['ESCALATE_AFTER_FOLLOWUPS', 2, 'After this many follow-ups with no answer, status becomes Escalate - Call'],
+  ['DEFAULT_FOLLOWUP_DAYS', 14, 'Days to wait before the next follow-up (0 = due today, for testing)'],
+  ['ESCALATE_AFTER_FOLLOWUPS', 2, 'Follow-ups with no answer (after the last real reply) before Escalate - Call'],
   ['DEADLINE_WARNING_DAYS', 30, 'Show case deadlines in the daily summary this many days before'],
   ['AUTO_SEND', 'FALSE', 'FALSE = create drafts only (recommended). TRUE = send automatically'],
   ['ATTACH_AUTHORIZATION', 'TRUE', 'Attach the file with "Authorization" in its name from the case folder'],
-  ['FOLLOWUP_CALENDAR_EVENTS', 'TRUE', 'Create a calendar reminder on the day a follow-up becomes due'],
+  ['FOLLOWUP_CALENDAR_EVENTS', 'TRUE', 'Create a calendar reminder when a follow-up becomes due'],
 ];
 
 const DEFAULT_TEMPLATES = [
@@ -518,7 +539,6 @@ function addValidations_(ss) {
   setListValidation_(cases, 'Case Status', CASE_STATUSES, false);
   setListValidation_(contacts, 'Preferred Method', SEND_METHODS, false);
   setListValidation_(contacts, 'Recipient Type', RECIPIENT_TYPES, false);
-  // Case ID in Requests must exist in Cases; Recipient Name suggested from Contacts
   setRangeValidation_(req, 'Case ID', cases.getRange('A2:A'), false);
   setRangeValidation_(req, 'Recipient Name', contacts.getRange('A2:A'), true);
   ['Date Sent', 'Last Contact', 'Next Follow-up', 'Reply Date', 'Date Completed']
@@ -527,26 +547,29 @@ function addValidations_(ss) {
   ['Client DOB', 'Date of Incident', 'Key Deadline'].forEach(h => setFormat_(cases, h, 'mm/dd/yyyy'));
 }
 
+// Rule ORDER matters: the first rule that matches wins.
+// Complete (green) and Cancelled (grey) come first, so an old date never turns them red.
 function addConditionalFormats_(ss) {
   const req = ss.getSheetByName(SHEETS.REQUESTS);
   const S = colLetter_(colOf_(req, 'Status'));
   const N = colLetter_(colOf_(req, 'Next Follow-up'));
   const range = req.getRange(2, 1, req.getMaxRows() - 1, req.getLastColumn());
-  const rule = (formula, color) => SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied(formula).setBackground(color).setRanges([range]).build();
+  const rule = (formula, color, r) => SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied(formula).setBackground(color).setRanges([r]).build();
   req.setConditionalFormatRules([
-    rule('=$' + S + '2="' + STATUS.ESCALATE + '"', '#ea9999'),
-    rule('=$' + S + '2="' + STATUS.REPLY + '"', '#ffe599'),
-    rule('=AND($' + N + '2<>"",$' + N + '2<=TODAY())', '#f4cccc'),
-    rule('=$' + S + '2="' + STATUS.COMPLETE + '"', '#d9ead3'),
+    rule('=$' + S + '2="' + STATUS.COMPLETE + '"', '#d9ead3', range),
+    rule('=$' + S + '2="' + STATUS.CANCELLED + '"', '#d9d9d9', range),
+    rule('=$' + S + '2="' + STATUS.ESCALATE + '"', '#ea9999', range),
+    rule('=$' + S + '2="' + STATUS.REPLY + '"', '#ffe599', range),
+    rule('=AND($' + N + '2<>"",$' + N + '2<=TODAY())', '#f4cccc', range),
   ]);
   const cases = ss.getSheetByName(SHEETS.CASES);
   const D = colLetter_(colOf_(cases, 'Key Deadline'));
+  const CS = colLetter_(colOf_(cases, 'Case Status'));
   const cRange = cases.getRange(2, 1, cases.getMaxRows() - 1, cases.getLastColumn());
   cases.setConditionalFormatRules([
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=AND($' + D + '2<>"",$' + D + '2-TODAY()<=30)')
-      .setBackground('#f4cccc').setRanges([cRange]).build(),
+    rule('=$' + CS + '2="Closed"', '#d9d9d9', cRange),
+    rule('=AND($' + D + '2<>"",$' + D + '2-TODAY()<=30)', '#f4cccc', cRange),
   ]);
 }
 
@@ -582,21 +605,27 @@ function createCaseFolders() {
   const root = DriveApp.getFolderById(extractId_(s.ROOT_FOLDER_ID));
   const t = readTable_(SHEETS.CASES);
   let created = 0;
+  const errors = [];
   t.rows.forEach(r => {
     const caseId = String(r[t.idx['Case ID']] || '').trim();
     if (!caseId || r[t.idx['Drive Folder']]) return;
-    const name = caseId + ' - ' + r[t.idx['Client Name']];
-    const existing = root.getFoldersByName(name);
-    const folder = existing.hasNext() ? existing.next() : root.createFolder(name);
-    CASE_SUBFOLDERS.forEach(sub => {
-      if (!folder.getFoldersByName(sub).hasNext()) folder.createFolder(sub);
-    });
-    r[t.idx['Drive Folder']] = folder.getUrl();
-    created++;
-    log_('Folder created', caseId, '', name);
+    try {
+      const name = caseId + ' - ' + r[t.idx['Client Name']];
+      const existing = root.getFoldersByName(name);
+      const folder = existing.hasNext() ? existing.next() : root.createFolder(name);
+      CASE_SUBFOLDERS.forEach(sub => {
+        if (!folder.getFoldersByName(sub).hasNext()) folder.createFolder(sub);
+      });
+      r[t.idx['Drive Folder']] = folder.getUrl();
+      created++;
+      log_('Folder created', caseId, '', name);
+    } catch (err) {
+      errors.push(caseId + ': ' + err.message);
+      log_('ERROR creating folder', caseId, '', err.message);
+    }
   });
   writeTable_(t);
-  toast_(created + ' case folder(s) created.');
+  toast_(created + ' case folder(s) created.' + (errors.length ? ' ' + errors.length + ' error(s): see the Log tab.' : ''));
 }
 
 // ---------- 3) FIRST REQUEST: DRAFTS ----------
@@ -608,57 +637,63 @@ function createRequestDrafts() {
     const cases = tableToMap_(SHEETS.CASES, 'Case ID');
     const contacts = tableToMap_(SHEETS.CONTACTS, 'Recipient Name');
     const templates = tableToMap_(SHEETS.TEMPLATES, 'Template');
+    const draftIds = loadDraftIds_();
     const t = readTable_(SHEETS.REQUESTS);
     ensureRequestIds_(t);
     let count = 0;
+    const errors = [];
     t.rows.forEach(r => {
       const g = h => r[t.idx[h]];
       const set = (h, v) => { r[t.idx[h]] = v; };
       const caseId = String(g('Case ID') || '').trim();
       const status = String(g('Status') || '');
       if (!caseId || (status && status !== STATUS.NOT_SENT)) return;
+      try {
+        // Fill blanks from the Contacts tab
+        const contact = contacts[String(g('Recipient Name') || '').trim()] || {};
+        if (!g('Recipient Email') && contact['Records Email']) set('Recipient Email', contact['Records Email']);
+        if (!g('Recipient Type') && contact['Recipient Type']) set('Recipient Type', contact['Recipient Type']);
+        if (!g('Send Method')) set('Send Method', contact['Preferred Method'] || 'Email');
+        if (!status) set('Status', STATUS.NOT_SENT);
 
-      // Fill blanks from the Contacts tab
-      const contact = contacts[String(g('Recipient Name') || '').trim()] || {};
-      if (!g('Recipient Email') && contact['Records Email']) set('Recipient Email', contact['Records Email']);
-      if (!g('Recipient Type') && contact['Recipient Type']) set('Recipient Type', contact['Recipient Type']);
-      if (!g('Send Method')) set('Send Method', contact['Preferred Method'] || 'Email');
-      if (!status) set('Status', STATUS.NOT_SENT);
+        const c = cases[caseId];
+        if (!c) { log_('Skipped - Case ID not in Cases tab', caseId, g('Request ID'), ''); return; }
+        set('Client Name', c['Client Name']);
+        if (String(g('Send Method')) !== 'Email') return; // fax / mail / portal: a person sends it
+        if (!g('Recipient Email')) { log_('Skipped - no recipient email', caseId, g('Request ID'), ''); return; }
+        if (draftIds[g('Request ID')]) { set('Status', STATUS.DRAFT); return; } // a draft already exists
 
-      const c = cases[caseId];
-      if (!c) { log_('Skipped - Case ID not in Cases tab', caseId, g('Request ID'), ''); return; }
-      set('Client Name', c['Client Name']);
-      if (String(g('Send Method')) !== 'Email') return; // fax / mail / portal: a person sends it
-      if (!g('Recipient Email')) { log_('Skipped - no recipient email', caseId, g('Request ID'), ''); return; }
+        const key = g('Template') || DEFAULT_TEMPLATE[g('Request Type')] || 'RECORDS_REQUEST';
+        const tpl = templates[key];
+        if (!tpl) { log_('Skipped - template not found', caseId, g('Request ID'), key); return; }
 
-      const key = g('Template') || DEFAULT_TEMPLATE[g('Request Type')] || 'RECORDS_REQUEST';
-      const tpl = templates[key];
-      if (!tpl) { log_('Skipped - template not found', caseId, g('Request ID'), key); return; }
+        const data = mergeData_(s, c, rowObj_(t, r));
+        const subject = render_(tpl.Subject, data) + ' [' + g('Request ID') + ']';
+        const body = render_(tpl.Body, data);
+        const mail = buildMailOptions_(s, c, g('Request Type'));
+        mail.notes.forEach(n => addNote_(t, r, n));
 
-      const data = mergeData_(s, c, rowObj_(t, r));
-      const subject = render_(tpl.Subject, data) + ' [' + g('Request ID') + ']';
-      const body = render_(tpl.Body, data);
-      const options = buildMailOptions_(s, c, g('Request Type'));
-      if (options.missingAuth) {
-        set('Notes', ('NO AUTHORIZATION ATTACHED - check before sending. ' + (g('Notes') || '')).trim());
+        if (s.AUTO_SEND) {
+          GmailApp.sendEmail(g('Recipient Email'), subject, body, mail.options);
+          set('Status', STATUS.WAITING);
+          set('Date Sent', new Date());
+          set('Last Contact', new Date());
+        } else {
+          GmailApp.createDraft(g('Recipient Email'), subject, body, mail.options);
+          set('Status', STATUS.DRAFT);
+        }
+        draftIds[g('Request ID')] = true;
+        set('Follow-ups Sent', 0);
+        count++;
+        log_(s.AUTO_SEND ? 'Request sent' : 'Draft created', caseId, g('Request ID'), g('Request Type') + ' -> ' + g('Recipient Name'));
+      } catch (err) {
+        errors.push(g('Request ID') + ': ' + err.message);
+        log_('ERROR creating draft', caseId, g('Request ID'), err.message);
       }
-      delete options.missingAuth;
-
-      if (s.AUTO_SEND) {
-        GmailApp.sendEmail(g('Recipient Email'), subject, body, options);
-        set('Status', STATUS.WAITING);
-        set('Date Sent', new Date());
-        set('Last Contact', new Date());
-      } else {
-        GmailApp.createDraft(g('Recipient Email'), subject, body, options);
-        set('Status', STATUS.DRAFT);
-      }
-      set('Follow-ups Sent', 0);
-      count++;
-      log_(s.AUTO_SEND ? 'Request sent' : 'Draft created', caseId, g('Request ID'), g('Request Type') + ' -> ' + g('Recipient Name'));
     });
     writeTable_(t);
-    toast_(count + (s.AUTO_SEND ? ' request(s) sent.' : ' draft(s) created. Review them in Gmail > Drafts.'));
+    toast_(count + (s.AUTO_SEND ? ' request(s) sent.' : ' draft(s) created. Review them in Gmail > Drafts.') +
+      (errors.length ? ' ' + errors.length + ' error(s): see the Log tab.' : ''));
   } finally {
     lock.releaseLock();
   }
@@ -673,124 +708,205 @@ function dailyCheck() {
     const cases = tableToMap_(SHEETS.CASES, 'Case ID');
     const contacts = tableToMap_(SHEETS.CONTACTS, 'Recipient Name');
     const templates = tableToMap_(SHEETS.TEMPLATES, 'Template');
+    const draftIds = loadDraftIds_();
     const t = readTable_(SHEETS.REQUESTS);
     ensureRequestIds_(t);
     const today = startOfDay_(new Date());
-    const digest = { replies: [], due: [], escalate: [], manual: [] };
+    const digest = { replies: [], partial: [], due: [], escalate: [], manual: [], auto: [], errors: [] };
 
     t.rows.forEach(r => {
       const g = h => r[t.idx[h]];
-      const set = (h, v) => { r[t.idx[h]] = v; };
       const caseId = String(g('Case ID') || '').trim();
       if (!caseId) return;
-      const status = String(g('Status') || STATUS.NOT_SENT);
-      if (status === STATUS.COMPLETE || status === STATUS.CANCELLED) { set('Next Follow-up', ''); return; }
-
-      const c = cases[caseId] || {};
-      if (!g('Client Name') && c['Client Name']) set('Client Name', c['Client Name']);
-      const isEmail = String(g('Send Method') || 'Email') === 'Email';
-      const label = g('Request ID') + ' | ' + caseId + ' | ' + g('Client Name') + ' | ' +
-        g('Request Type') + ' -> ' + g('Recipient Name');
-      const shortLabel = g('Request ID') + ' | ' + caseId + ' | ' + g('Recipient Name');
-      let info = null;
-
-      if (isEmail) {
-        info = scanGmail_(g('Request ID'), s.FIRM_EMAILS);
-        if (!info.firstSent) { // nothing sent yet
-          if (info.hasDraft && status === STATUS.NOT_SENT) set('Status', STATUS.DRAFT);
-          set('Last Checked', new Date());
-          return;
-        }
-        set('Date Sent', info.firstSent);
-        set('Follow-ups Sent', Math.max(0, info.sentCount - 1));
-        set('Last Contact', laterOf_(info.lastSent, g('Last Contact')));
-        const reviewedAt = g('Status Updated') instanceof Date ? g('Status Updated') : null;
-        if (info.lastReply && info.lastReply > info.lastSent && (!reviewedAt || info.lastReply > reviewedAt)) {
-          set('Status', STATUS.REPLY);
-          set('Reply Date', info.lastReply);
-          set('Next Follow-up', '');
-          set('Last Checked', new Date());
-          digest.replies.push(label);
-          return;
-        }
-      } else {
-        if (!(g('Date Sent') instanceof Date)) { set('Last Checked', new Date()); return; }
-        if (!(g('Last Contact') instanceof Date)) set('Last Contact', g('Date Sent'));
-        if (!g('Follow-ups Sent')) set('Follow-ups Sent', 0);
+      try {
+        checkRequestRow_(s, t, r, cases, contacts, templates, draftIds, today, digest);
+      } catch (err) {
+        digest.errors.push(g('Request ID') + ' | ' + caseId + ' - ' + err.message);
+        log_('ERROR in daily check', caseId, g('Request ID'), err.message);
       }
-
-      // A reply is waiting for a person: do not touch it.
-      if (status === STATUS.REPLY) { digest.replies.push(label); set('Last Checked', new Date()); return; }
-
-      const contact = contacts[String(g('Recipient Name') || '').trim()] || {};
-      const interval = Number(contact['Follow-up Days']) || s.DEFAULT_FOLLOWUP_DAYS;
-      const base = laterOf_(g('Last Contact'), g('Reply Date'));
-      const next = addDays_(startOfDay_(base), interval);
-      set('Next Follow-up', next);
-      const followUps = Number(g('Follow-ups Sent')) || 0;
-      let newStatus = status === STATUS.PARTIAL ? STATUS.PARTIAL : STATUS.WAITING;
-
-      if (today >= next) {
-        if (followUps >= s.ESCALATE_AFTER_FOLLOWUPS) {
-          newStatus = STATUS.ESCALATE;
-          digest.escalate.push(label + ' (' + followUps + ' follow-ups, no answer)');
-        } else {
-          newStatus = STATUS.DUE;
-          if (isEmail) {
-            const made = createFollowUpDraft_(info, s, c, rowObj_(t, r), templates);
-            digest.due.push(label + (made ? ' - new draft in Gmail' : ' - draft already in Gmail'));
-          } else {
-            digest.manual.push(label + ' - follow up by ' + g('Send Method'));
-          }
-          if (s.FOLLOWUP_CALENDAR_EVENTS && status !== STATUS.DUE) addFollowUpEvent_(s, shortLabel);
-        }
-      }
-      set('Status', newStatus);
-      set('Last Checked', new Date());
     });
 
     writeTable_(t);
-    const deadlines = upcomingDeadlines_(s, today);
+    let deadlines = [];
+    try {
+      deadlines = upcomingDeadlines_(s, today);
+    } catch (err) {
+      digest.errors.push('Deadlines list - ' + err.message);
+    }
     sendDigest_(s, digest, deadlines);
-    log_('Daily check', '', '', 'replies=' + digest.replies.length + ' due=' + digest.due.length +
-      ' manual=' + digest.manual.length + ' escalate=' + digest.escalate.length + ' deadlines=' + deadlines.length);
+    log_('Daily check', '', '', 'replies=' + digest.replies.length + ' partial=' + digest.partial.length +
+      ' due=' + digest.due.length + ' manual=' + digest.manual.length + ' escalate=' + digest.escalate.length +
+      ' auto=' + digest.auto.length + ' errors=' + digest.errors.length + ' deadlines=' + deadlines.length);
   } finally {
     lock.releaseLock();
   }
 }
 
-// Reads Gmail threads whose SUBJECT contains the Request ID (e.g. REQ-0007).
+// Checks ONE request row. Any error here is caught by dailyCheck and listed in the summary.
+function checkRequestRow_(s, t, r, cases, contacts, templates, draftIds, today, digest) {
+  const g = h => r[t.idx[h]];
+  const set = (h, v) => { r[t.idx[h]] = v; };
+  const caseId = String(g('Case ID') || '').trim();
+  const reqId = String(g('Request ID') || '');
+  const status = String(g('Status') || STATUS.NOT_SENT);
+  if (status === STATUS.COMPLETE || status === STATUS.CANCELLED) { set('Next Follow-up', ''); return; }
+
+  const c = cases[caseId] || {};
+  if (!g('Client Name') && c['Client Name']) set('Client Name', c['Client Name']);
+  const isEmail = String(g('Send Method') || 'Email') === 'Email';
+  const label = reqId + ' | ' + caseId + ' | ' + g('Client Name') + ' | ' + g('Request Type') + ' -> ' + g('Recipient Name');
+  let followUpsForEscalation = Number(g('Follow-ups Sent')) || 0;
+
+  if (isEmail) {
+    const info = scanGmail_(reqId, s.FIRM_EMAILS);
+    if (!info.firstSent) { // nothing sent yet
+      if (draftIds[reqId] && status === STATUS.NOT_SENT) set('Status', STATUS.DRAFT);
+      set('Last Checked', new Date());
+      return;
+    }
+    set('Date Sent', info.firstSent);
+    set('Follow-ups Sent', Math.max(0, info.sentCount - 1));
+    set('Last Contact', laterOf_(info.lastSent, g('Last Contact')));
+    followUpsForEscalation = info.followUpsSinceReply;
+
+    // Bounces and auto-replies newer than our last email: listed apart, never counted as a reply.
+    info.autoNotices
+      .filter(n => n.date >= info.lastSent)
+      .forEach(n => digest.auto.push(label + ' - ' + n.kind + ' on ' + fmtDate_(n.date) +
+        (n.kind === 'Bounce' ? ' (email not delivered: check the address)' : '')));
+
+    const reviewedAt = g('Status Updated') instanceof Date ? g('Status Updated') : null;
+    if (info.lastReply && info.lastReply > info.lastSent && (!reviewedAt || info.lastReply > reviewedAt)) {
+      set('Status', STATUS.REPLY);
+      set('Reply Date', info.lastReply);
+      set('Next Follow-up', '');
+      set('Last Checked', new Date());
+      digest.replies.push(label);
+      return;
+    }
+    if (info.lastReply) set('Reply Date', info.lastReply);
+  } else {
+    if (!(g('Date Sent') instanceof Date)) { set('Last Checked', new Date()); return; }
+    if (!(g('Last Contact') instanceof Date)) set('Last Contact', g('Date Sent'));
+    if (g('Follow-ups Sent') === '' || g('Follow-ups Sent') === null) set('Follow-ups Sent', 0);
+  }
+
+  // A reply is waiting for a person: do not touch it.
+  if (status === STATUS.REPLY) { digest.replies.push(label); set('Last Checked', new Date()); return; }
+
+  const contact = contacts[String(g('Recipient Name') || '').trim()] || {};
+  const interval = numOr_(contact['Follow-up Days'], s.DEFAULT_FOLLOWUP_DAYS);
+  const base = laterOf_(g('Last Contact'), g('Reply Date'));
+  const next = addDays_(startOfDay_(base), interval);
+  set('Next Follow-up', next);
+  let newStatus = status === STATUS.PARTIAL ? STATUS.PARTIAL : STATUS.WAITING;
+
+  if (today >= next) {
+    if (followUpsForEscalation >= s.ESCALATE_AFTER_FOLLOWUPS) {
+      newStatus = STATUS.ESCALATE;
+      digest.escalate.push(label + ' (' + followUpsForEscalation + ' follow-up(s) with no answer)');
+    } else if (status === STATUS.PARTIAL) {
+      // Something already arrived: a person writes exactly what is still missing.
+      newStatus = STATUS.PARTIAL;
+      digest.partial.push(label + ' - follow-up due. Write what is still missing (see Notes) and send it.');
+    } else {
+      newStatus = STATUS.DUE;
+      if (isEmail) {
+        const made = createFollowUpDraft_(draftIds, s, c, rowObj_(t, r), templates);
+        digest.due.push(label + (made ? ' - new draft in Gmail' : ' - draft already in Gmail'));
+      } else {
+        digest.manual.push(label + ' - follow up by ' + g('Send Method'));
+      }
+    }
+    if (s.FOLLOWUP_CALENDAR_EVENTS) {
+      ensureFollowUpEvent_(s, reqId, reqId + ' | ' + caseId + ' | ' + g('Recipient Name'), next);
+    }
+  }
+  set('Status', newStatus);
+  set('Last Checked', new Date());
+}
+
+// Reads Gmail threads for ONE request ID. The ID must match exactly (REQ-0001 is not REQ-00010).
 function scanGmail_(requestId, firmEmails) {
-  const out = { firstSent: null, lastSent: null, sentCount: 0, lastReply: null, hasDraft: false };
+  const out = { firstSent: null, lastSent: null, sentCount: 0, lastReply: null,
+    followUpsSinceReply: 0, autoNotices: [] };
   if (!requestId) return out;
-  const threads = GmailApp.search('subject:"' + requestId + '"', 0, 20);
+  const threads = GmailApp.search('subject:"' + requestId + '"', 0, 30)
+    .filter(th => hasRequestId_(th.getFirstMessageSubject(), requestId));
+  const ourDates = [];
   threads.forEach(th => {
     th.getMessages().forEach(m => {
-      if (m.isDraft()) { out.hasDraft = true; return; }
+      if (m.isDraft()) return;
       const d = m.getDate();
-      const from = m.getFrom().toLowerCase();
-      const fromUs = firmEmails.some(e => from.indexOf(e) !== -1);
-      if (fromUs) {
-        out.sentCount++;
-        if (!out.firstSent || d < out.firstSent) out.firstSent = d;
-        if (!out.lastSent || d > out.lastSent) out.lastSent = d;
-      } else if (!out.lastReply || d > out.lastReply) {
-        out.lastReply = d;
+      const from = String(m.getFrom()).toLowerCase();
+      if (firmEmails.some(e => from.indexOf(e) !== -1)) {
+        ourDates.push(d);
+        return;
       }
+      const kind = autoKind_(m);
+      if (kind) { out.autoNotices.push({ kind: kind, date: d }); return; }
+      if (!out.lastReply || d > out.lastReply) out.lastReply = d;
     });
   });
+  ourDates.sort((a, b) => a - b);
+  out.sentCount = ourDates.length;
+  if (ourDates.length) {
+    out.firstSent = ourDates[0];
+    out.lastSent = ourDates[ourDates.length - 1];
+  }
+  out.followUpsSinceReply = out.lastReply
+    ? ourDates.filter(d => d > out.lastReply).length
+    : Math.max(0, ourDates.length - 1);
   return out;
 }
 
-function createFollowUpDraft_(info, s, c, req, templates) {
-  if (info && info.hasDraft) return false;
+// Returns 'Bounce', 'Auto-reply' or '' (a real reply).
+function autoKind_(m) {
+  const from = String(m.getFrom() || '').toLowerCase();
+  const subj = String(m.getSubject() || '').toLowerCase();
+  if (/mailer-daemon|postmaster/.test(from) ||
+      /undeliver|delivery status notification|delivery has failed|mail delivery (failed|subsystem)|returned mail|failure notice|delivery failure/.test(subj)) {
+    return 'Bounce';
+  }
+  let autoHeader = '';
+  try {
+    autoHeader = String(m.getHeader('Auto-Submitted') || '').toLowerCase();
+    if (!autoHeader && (m.getHeader('X-Autoreply') || m.getHeader('X-Autorespond'))) autoHeader = 'auto-replied';
+  } catch (err) { autoHeader = ''; }
+  if ((autoHeader && autoHeader !== 'no') ||
+      /automatic reply|auto-?reply|autoresponse|auto response|out of (the )?office|away from (the )?office|on vacation/.test(subj)) {
+    return 'Auto-reply';
+  }
+  return '';
+}
+
+// True only if the subject has this exact ID (REQ-0001 does not match REQ-00010 or XREQ-0001).
+function hasRequestId_(subject, requestId) {
+  if (!subject || !requestId) return false;
+  const esc = String(requestId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^A-Za-z0-9-])' + esc + '(?![0-9])').test(String(subject));
+}
+
+// Reads all Gmail drafts ONCE per run and returns the request IDs that already have a draft.
+function loadDraftIds_() {
+  const ids = {};
+  GmailApp.getDrafts().forEach(d => {
+    const subj = String(d.getMessage().getSubject() || '');
+    (subj.match(/REQ-\d+/g) || []).forEach(id => { ids[id] = true; });
+  });
+  return ids;
+}
+
+function createFollowUpDraft_(draftIds, s, c, req, templates) {
+  const reqId = req['Request ID'];
+  if (draftIds[reqId]) return false;
   const tpl = templates['FOLLOW_UP'] || { Subject: 'Follow-up - {{Client Name}}', Body: 'Hello, I am following up on our request {{Request ID}}. Thank you.' };
   const data = mergeData_(s, c, req);
-  const subject = render_(tpl.Subject, data) + ' [' + req['Request ID'] + ']';
-  const options = buildMailOptions_(s, c, req['Request Type']);
-  delete options.missingAuth;
-  GmailApp.createDraft(req['Recipient Email'], subject, render_(tpl.Body, data), options);
-  log_('Follow-up draft created', req['Case ID'], req['Request ID'], req['Recipient Name']);
+  const subject = render_(tpl.Subject, data) + ' [' + reqId + ']';
+  const mail = buildMailOptions_(s, c, req['Request Type']);
+  GmailApp.createDraft(req['Recipient Email'], subject, render_(tpl.Body, data), mail.options);
+  draftIds[reqId] = true;
+  log_('Follow-up draft created', req['Case ID'], reqId, req['Recipient Name']);
   return true;
 }
 
@@ -801,37 +917,61 @@ function syncDeadlinesToCalendar() {
   const t = readTable_(SHEETS.CASES);
   t.rows.forEach(r => {
     const g = h => r[t.idx[h]];
-    const date = g('Key Deadline');
-    if (!g('Case ID') || !(date instanceof Date) || g('Case Status') === 'Closed') return;
-    const title = 'DEADLINE: ' + (g('Deadline Type') || 'Key deadline') + ' | ' + g('Case ID') +
-      ' | Atty: ' + (g('Responsible Attorney') || '');
-    let ev = null;
-    if (g('Deadline Event ID')) {
-      try { ev = cal.getEventById(g('Deadline Event ID')); } catch (err) { ev = null; }
+    const caseId = String(g('Case ID') || '').trim();
+    if (!caseId) return;
+    try {
+      const date = g('Key Deadline');
+      const evId = g('Deadline Event ID');
+      const active = date instanceof Date && g('Case Status') !== 'Closed';
+
+      if (!active) {
+        // Case closed or deadline cleared: remove the red event so it stops warning.
+        if (evId) {
+          try {
+            const old = cal.getEventById(evId);
+            if (old) old.deleteEvent();
+          } catch (err) { /* already gone */ }
+          r[t.idx['Deadline Event ID']] = '';
+          log_('Deadline removed from Calendar', caseId, '', g('Case Status') === 'Closed' ? 'Case closed' : 'Deadline cleared');
+        }
+        return;
+      }
+
+      const title = 'DEADLINE: ' + (g('Deadline Type') || 'Key deadline') + ' | ' + caseId +
+        ' | Atty: ' + (g('Responsible Attorney') || '');
+      let ev = null;
+      if (evId) {
+        try { ev = cal.getEventById(evId); } catch (err) { ev = null; }
+      }
+      if (ev) {
+        ev.setTitle(title);
+        ev.setAllDayDate(date);
+      } else {
+        ev = cal.createAllDayEvent(title, date, { description: 'Created by Vernyx Tracker. The attorney must confirm this date.' });
+        r[t.idx['Deadline Event ID']] = ev.getId();
+        log_('Deadline added to Calendar', caseId, '', fmtDate_(date));
+      }
+      ev.setColor(CalendarApp.EventColor.RED);
+      ev.removeAllReminders();
+      ev.addEmailReminder(40320); // 4 weeks before (Calendar maximum)
+      ev.addEmailReminder(10080); // 1 week before
+      ev.addPopupReminder(1440);  // 1 day before
+    } catch (err) {
+      log_('ERROR syncing deadline', caseId, '', err.message);
     }
-    if (ev) {
-      ev.setTitle(title);
-      ev.setAllDayDate(date);
-    } else {
-      ev = cal.createAllDayEvent(title, date, { description: 'Created by Vernyx Tracker. The attorney must confirm this date.' });
-      r[t.idx['Deadline Event ID']] = ev.getId();
-      log_('Deadline added to Calendar', g('Case ID'), '', fmtDate_(date));
-    }
-    ev.setColor(CalendarApp.EventColor.RED);
-    ev.removeAllReminders();
-    ev.addEmailReminder(40320); // 4 weeks before (Calendar maximum)
-    ev.addEmailReminder(10080); // 1 week before
-    ev.addPopupReminder(1440);  // 1 day before
   });
   writeTable_(t);
 }
 
-function addFollowUpEvent_(s, shortLabel) {
+// One reminder per due follow-up: if an event for this ID exists since the due date, do nothing.
+function ensureFollowUpEvent_(s, reqId, shortLabel, dueDate) {
   const cal = getCalendar_(s);
-  const today = new Date();
-  const reqId = shortLabel.split(' | ')[0];
-  if (cal.getEventsForDay(today, { search: reqId }).length) return;
-  cal.createAllDayEvent('Follow-up due: ' + shortLabel, today).setColor(CalendarApp.EventColor.YELLOW);
+  const from = startOfDay_(dueDate);
+  const to = addDays_(startOfDay_(new Date()), 1);
+  const exists = cal.getEvents(from, to, { search: reqId })
+    .some(ev => hasRequestId_(ev.getTitle(), reqId));
+  if (exists) return;
+  cal.createAllDayEvent('Follow-up due: ' + shortLabel, new Date()).setColor(CalendarApp.EventColor.YELLOW);
 }
 
 function getCalendar_(s) {
@@ -859,17 +999,24 @@ function sendDigest_(s, d, deadlines) {
     (items.length ? '<ul>' + items.map(i => '<li>' + escapeHtml_(i) + '</li>').join('') + '</ul>' : '<p>None</p>');
   const html =
     '<p>Daily summary from the Vernyx Case Tracker.</p>' +
+    (d.errors.length ? section('Errors - these rows were skipped', d.errors,
+      'The other rows were checked normally. Fix these rows (for example, a broken Drive link) and run the check again.') : '') +
     section('Deadlines in the next ' + s.DEADLINE_WARNING_DAYS + ' days - ATTORNEY REVIEW', deadlines,
       'The system only reminds. The attorney confirms every legal date.') +
     section('Replies received - a person must review', d.replies,
       'Open the reply, save the documents in the case folder, then change the status (Complete or Partial - Waiting).') +
+    section('Partial - follow-up due (write it by hand)', d.partial,
+      'Some documents already arrived. Write a short email that lists exactly what is still missing.') +
     section('Escalate - call the recipient', d.escalate,
-      'Several follow-ups with no answer. Call, then write the result in Notes and update Last Contact.') +
+      'Follow-ups after the last real reply got no answer. Call, then write the result in Notes and update Last Contact.') +
     section('Follow-ups due by email', d.due,
       'Review each draft in Gmail before sending. You can use Gemini in Gmail to adjust the text.') +
     section('Follow-ups due by fax / mail / portal / phone', d.manual, '') +
+    section('Auto-replies and bounces (not counted as replies)', d.auto,
+      'Out-of-office messages do not stop the follow-ups. A bounce means the email was not delivered: check the address.') +
     '<p><a href="' + SpreadsheetApp.getActive().getUrl() + '">Open the tracker</a></p>';
-  const total = deadlines.length + d.replies.length + d.escalate.length + d.due.length + d.manual.length;
+  const total = deadlines.length + d.replies.length + d.partial.length + d.escalate.length +
+    d.due.length + d.manual.length + d.auto.length + d.errors.length;
   MailApp.sendEmail({
     to: s.DIGEST_EMAIL,
     subject: 'Vernyx Tracker - ' + fmtDate_(new Date()) + ' - ' + total + ' item(s) need attention',
@@ -893,9 +1040,9 @@ function getSettings_() {
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEETS.SETTINGS);
   const s = {};
   sh.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) s[String(r[0]).trim()] = r[1]; });
-  s.DEFAULT_FOLLOWUP_DAYS = Number(s.DEFAULT_FOLLOWUP_DAYS) || 14;
-  s.ESCALATE_AFTER_FOLLOWUPS = Number(s.ESCALATE_AFTER_FOLLOWUPS) || 2;
-  s.DEADLINE_WARNING_DAYS = Number(s.DEADLINE_WARNING_DAYS) || 30;
+  s.DEFAULT_FOLLOWUP_DAYS = numOr_(s.DEFAULT_FOLLOWUP_DAYS, 14);
+  s.ESCALATE_AFTER_FOLLOWUPS = numOr_(s.ESCALATE_AFTER_FOLLOWUPS, 2);
+  s.DEADLINE_WARNING_DAYS = numOr_(s.DEADLINE_WARNING_DAYS, 30);
   s.AUTO_SEND = toBool_(s.AUTO_SEND);
   s.ATTACH_AUTHORIZATION = toBool_(s.ATTACH_AUTHORIZATION);
   s.FOLLOWUP_CALENDAR_EVENTS = toBool_(s.FOLLOWUP_CALENDAR_EVENTS);
@@ -905,28 +1052,60 @@ function getSettings_() {
   return s;
 }
 
-function buildMailOptions_(s, c, requestType) {
-  const options = { name: s.SENDER_NAME ? s.SENDER_NAME + ' | ' + s.FIRM_NAME : s.FIRM_NAME };
-  if (s.ATTACH_AUTHORIZATION && requestType !== 'Subrogation / Lien') {
-    const auth = findAuthorization_(c['Drive Folder']);
-    if (auth) options.attachments = [auth.getBlob()];
-    else options.missingAuth = true;
-  }
-  return options;
+// Number from a cell. Empty or not a number -> default. 0 stays 0.
+function numOr_(v, def) {
+  if (v === '' || v === null || v === undefined) return def;
+  const n = Number(v);
+  return isNaN(n) ? def : n;
 }
 
-// Looks for a file with "Authorization" in its name in the case folder or its subfolders.
-function findAuthorization_(folderUrl) {
-  if (!folderUrl) return null;
-  const folder = DriveApp.getFolderById(extractId_(folderUrl));
-  const folders = [folder];
-  const subs = folder.getFolders();
-  while (subs.hasNext()) folders.push(subs.next());
-  for (let i = 0; i < folders.length; i++) {
-    const files = folders[i].searchFiles('title contains "Authorization" and trashed = false');
-    if (files.hasNext()) return files.next();
+// Returns { options, notes }. notes = warnings to write in the Notes column.
+function buildMailOptions_(s, c, requestType) {
+  const options = { name: s.SENDER_NAME ? s.SENDER_NAME + ' | ' + s.FIRM_NAME : s.FIRM_NAME };
+  const notes = [];
+  if (s.ATTACH_AUTHORIZATION && requestType !== 'Subrogation / Lien') {
+    const auth = findAuthorization_(c['Drive Folder']);
+    if (auth.file) {
+      options.attachments = [auth.file.getBlob()];
+      if (auth.count > 1) {
+        notes.push('CHECK: ' + auth.count + ' authorization files found, newest attached (' + auth.file.getName() + ').');
+      }
+    } else {
+      notes.push('NO AUTHORIZATION ATTACHED - check before sending.');
+    }
   }
-  return null;
+  return { options: options, notes: notes };
+}
+
+// Looks ONLY inside this case's folder: first "05 Authorizations", then the case folder,
+// then its other subfolders. Never searches the rest of Drive.
+function findAuthorization_(folderUrl) {
+  if (!folderUrl) return { file: null, count: 0 };
+  const caseFolder = DriveApp.getFolderById(extractId_(folderUrl));
+  const ordered = [];
+  const authSub = caseFolder.getFoldersByName(AUTH_FOLDER);
+  if (authSub.hasNext()) ordered.push(authSub.next());
+  ordered.push(caseFolder);
+  const subs = caseFolder.getFolders();
+  while (subs.hasNext()) {
+    const f = subs.next();
+    if (f.getName() !== AUTH_FOLDER) ordered.push(f);
+  }
+  for (let i = 0; i < ordered.length; i++) {
+    const found = [];
+    const it = ordered[i].searchFiles('title contains "Authorization" and trashed = false');
+    while (it.hasNext()) found.push(it.next());
+    if (found.length) {
+      found.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
+      return { file: found[0], count: found.length };
+    }
+  }
+  return { file: null, count: 0 };
+}
+
+function addNote_(t, r, text) {
+  const current = String(r[t.idx['Notes']] || '');
+  if (current.indexOf(text) === -1) r[t.idx['Notes']] = (text + ' ' + current).trim();
 }
 
 function readTable_(name) {

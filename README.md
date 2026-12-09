@@ -4,7 +4,8 @@ A Google Workspace system to track medical records requests, billing requests an
 
 ## Files
 - `Vernyx_Request_Tracker_Plan.md` – operating plan and self-install guide
-- `Code.gs` – Google Apps Script code (paste into Extensions → Apps Script)
+- `Code.gs` – Google Apps Script code, version 1.1 (paste into Extensions → Apps Script)
+- `tests/` – offline tests with a simulated Google environment (`node tests/run.js`)
 
 ## Features
 - One tracker for every case and request
